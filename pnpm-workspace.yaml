@@ -1,9 +1,5 @@
 minimumReleaseAge: 0
-
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - semver@5.7.2
-
 shamefullyHoist: true
 shellEmulator: true
 
@@ -12,12 +8,13 @@ packages:
   - playground
 
 overrides:
-  "@nuxt/kit": npm:@nuxt/kit-nightly@^5.0.0-2611042349-d67ad2c
-  "@nuxt/schema": npm:@nuxt/schema-nightly@^5.0.0-2611042349-d67ad2c
-  nuxt: npm:nuxt-nightly@^5.0.0-2611042349-d67ad2c
-  typescript: npm:typescript-native-bridge@^6.0.3-bridge.19.tsgo.7.0.2
-  # @nuxt/devtools > unstorage@1.17.5
-  unstorage: ^2.0.0-beta.0
+  "@nuxt/kit": npm:@nuxt/kit-nightly@^5.0.0-2612151807-7970d1c
+  "@nuxt/schema": npm:@nuxt/schema-nightly@^5.0.0-2612151807-7970d1c
+  nitro: npm:nitro-nightly@^3.0.1-20261216-230210-0008d73a
+  nuxt: npm:nuxt-nightly@^5.0.0-2612151807-7970d1c
+  # @nuxt/nitro-server > rolldown@~1.3.2
+  rolldown: ^1.5.1
+  typescript: npm:typescript-native-bridge@^6.0.3-bridge.23.tsgo.7.0.2
 
 allowBuilds:
   "@parcel/watcher": true
@@ -25,32 +22,33 @@ allowBuilds:
   keytar: true
 
 catalog:
-  "@nuxt/kit": ^4.6.4
-  "@nuxt/test-utils": ^4.3.4
-  "@types/node": ^26.6.6
-  "@volar/language-core": ^2.4.30
-  "@volar/typescript": ^2.4.30
-  "@vscode/vsce": ^4.1.0
-  "@vue/compiler-dom": ^3.5.45
-  "@vue/language-core": ^3.3.14
-  "@vue/test-utils": ^2.5.1
-  "@vue/typescript-plugin": ^3.3.14
-  "@zinkawaii/eslint-config": ^0.5.5
+  "@nuxt/kit": ^4.7.1
+  "@nuxt/test-utils": ^4.5.0
+  "@types/node": ^26.6.12
+  "@volar/language-core": ^2.4.33
+  "@volar/typescript": ^2.4.33
+  "@vscode/vsce": ^4.1.1
+  "@vue/compiler-dom": ^3.5.47
+  "@vue/language-core": ^3.4.2
+  "@vue/test-utils": ^2.6.0
+  "@vue/typescript-plugin": ^3.4.2
+  "@zinkawaii/eslint-config": ^0.5.6
   "@zinkawaii/scripts": ^0.0.6
   "@zinkawaii/tsconfig": ^0.1.0
   bumpp: ^12.3.0
-  chokidar: ^6.0.0
-  eslint: ^10.14.0
+  chokidar: ^6.0.1
+  eslint: ^10.17.0
   happy-dom: ^21.0.4
   knitwork: ^1.3.0
-  magic-string: ^1.4.5
-  nuxt: ^4.6.4
+  magic-string: ^1.5.1
+  nitro: ^3.0.261211-rc
+  nuxt: ^4.7.1
   pathe: ^2.0.3
-  tinyexec: ^1.3.1
+  tinyexec: ^1.5.1
   tinyglobby: ^0.2.17
-  tsdown: ^0.23.5
+  tsdown: ^0.23.10
   typescript: ?=6.0.3
-  unplugin: ^3.7.0
-  vitest: ^5.1.0
-  vue: ^3.5.45
-  vue-router: ^5.4.0
+  unplugin: ^3.8.0
+  vitest: ^5.1.2
+  vue: ^3.5.47
+  vue-router: ^5.7.2
