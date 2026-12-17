@@ -38,10 +38,7 @@ export async function setup(nuxt: Nuxt, pluginsVue: any[]) {
     }
   });
 
-  const layoutPath = join(
-    await resolver.resolvePath("nuxt", { cwd: nuxt.options.rootDir }),
-    "../app/components/nuxt-layout.js",
-  );
+  const layoutPath = await resolver.resolvePath("nuxt/app/components/nuxt-layout", { cwd: nuxt.options.rootDir });
 
   addTemplate({
     filename: "dxup/layouts.mjs",
