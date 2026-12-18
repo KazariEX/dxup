@@ -29,7 +29,6 @@
   "dependencies": {
     "@dxup/unimport": "workspace:^",
     "@vue/compiler-dom": "catalog:",
-    "chokidar": "catalog:",
     "knitwork": "catalog:",
     "magic-string": "catalog:",
     "pathe": "catalog:",
