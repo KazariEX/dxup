@@ -319,9 +319,6 @@ importers:
       '@dxup/unimport':
         specifier: workspace:^
         version: link:../unimport
-      '@nuxt/kit':
-        specifier: npm:@nuxt/kit-nightly@^5.0.0-2612151807-7970d1c
-        version: '@nuxt/kit-nightly@5.0.0-2612151807-7970d1c(@nuxt/schema-nightly@5.0.0-2612151807-7970d1c)(confbox@0.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(rolldown@1.5.1)(unplugin@3.8.0(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))'
       '@vue/compiler-dom':
         specifier: 'catalog:'
         version: 3.5.47
@@ -347,6 +344,9 @@ importers:
       '@dxup/shared':
         specifier: 'workspace:'
         version: link:../shared
+      '@nuxt/kit':
+        specifier: npm:@nuxt/kit-nightly@^5.0.0-2612151807-7970d1c
+        version: '@nuxt/kit-nightly@5.0.0-2612151807-7970d1c(@nuxt/schema-nightly@5.0.0-2612151807-7970d1c)(confbox@0.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(rolldown@1.5.1)(unplugin@3.8.0(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))'
       '@volar/language-core':
         specifier: 'catalog:'
         version: 2.4.33
