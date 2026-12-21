@@ -170,10 +170,10 @@ describe("named layout slots", () => {
     await renderToString(
       h(LayoutSlotsForward, null, {
         default: () => h("div", "page"),
-      })
+      }),
     );
     await renderToString(
-      h(LayoutSlot, { name: "header" }, () => "fallback")
+      h(LayoutSlot, { name: "header" }, () => "fallback"),
     );
 
     expect(warn).not.toHaveBeenCalled();
