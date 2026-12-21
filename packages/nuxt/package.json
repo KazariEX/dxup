@@ -26,6 +26,9 @@
     "prepack": "pnpm run build",
     "release": "zin release --kind package.name"
   },
+  "peerDependencies": {
+    "@nuxt/kit": "^4.6.4 || ^5.0.0-0"
+  },
   "dependencies": {
     "@dxup/unimport": "workspace:^",
     "@vue/compiler-dom": "catalog:",
@@ -34,9 +37,6 @@
     "pathe": "catalog:",
     "tinyglobby": "catalog:",
     "unplugin": "catalog:"
-  },
-  "peerDependencies": {
-    "@nuxt/kit": "^4.6.4 || ^5.0.0-0"
   },
   "devDependencies": {
     "@dxup/shared": "workspace:",
