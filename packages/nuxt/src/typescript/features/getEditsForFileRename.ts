@@ -1,13 +1,10 @@
 import { forEachTouchingNode } from "@dxup/shared";
 import { basename, dirname, extname, normalize, relative, resolve } from "pathe";
+import { kebabCase, pascalCase, splitByCase } from "scule";
 import type ts from "typescript";
 import type { ComponentDir, Context } from "../types";
 
 const uppercaseRE = /[A-Z]/;
-const camelBoundaryRE = /([a-z])([A-Z])/g;
-const acronymBoundaryRE = /([A-Z]+)([A-Z][a-z])/g;
-const splitterRE = /[-_/.]/;
-
 const groupingFolderRE = /^\(.*\)$/;
 const modeSuffixRE = /(?:\.(?:client|server))?(?:\.global|\.island)*$/;
 const quoteRE = /["']/g;
@@ -253,19 +250,10 @@ export function resolveComponentName(filePath: string, dirs: ComponentDir[]) {
     }
 
     return {
-      pascalName: segments.map((part) => part[0].toUpperCase() + part.slice(1)).join(""),
-      kebabName: segments.map((part) => part.toLowerCase()).join("-"),
+      pascalName: pascalCase(segments),
+      kebabName: kebabCase(segments),
     };
   }
-}
-
-function splitByCase(str: string) {
-  return str
-    ? str
-      .replace(camelBoundaryRE, "$1-$2")
-      .replace(acronymBoundaryRE, "$1-$2")
-      .split(splitterRE)
-    : [];
 }
 
 function deduplicatePrefix(prefixParts: string[], fileParts: string[]) {
