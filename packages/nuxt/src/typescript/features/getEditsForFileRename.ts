@@ -120,8 +120,8 @@ function collectComponentEdits(
         continue;
       }
 
-      const refs = languageService.getReferencesAtPosition(fileName, target.position);
-      for (const ref of refs ?? []) {
+      const refs = languageService.getReferencesAtPosition(fileName, target.position) ?? [];
+      for (const ref of refs) {
         const oldName = getSourceText(context, program, ref.fileName, ref.textSpan);
         if (!oldName) {
           continue;
@@ -279,15 +279,11 @@ function deduplicatePrefix(prefixParts: string[], fileParts: string[]) {
   return [...prefixParts.slice(0, end), ...fileParts];
 }
 
-function getSourceText(
-  context: Context,
-  program: ts.Program,
-  fileName: string,
-  span: ts.TextSpan,
-) {
-  const snapshot =
+function getSourceText(context: Context, program: ts.Program, fileName: string, span: ts.TextSpan) {
+  const snapshot = (
     context.language?.scripts.get(fileName.replaceAll("\\", "/"))?.snapshot ??
-    context.info.languageServiceHost.getScriptSnapshot(fileName);
+    context.info.languageServiceHost.getScriptSnapshot(fileName)
+  );
   if (snapshot) {
     return snapshot.getText(span.start, span.start + span.length);
   }

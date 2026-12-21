@@ -162,7 +162,7 @@ export default defineNuxtModule<ModuleOptions>().with({
           publicDir: nuxt.options.dir.public,
           configFiles: [
             ...nuxt.options._nuxtConfigFiles,
-            ...nuxt.options._layers.map((layer) => layer._configFile).filter(Boolean),
+            ...nuxt.options._layers.map((layer) => layer.configFile).filter(Boolean),
           ],
           componentsDirs,
           layouts,
