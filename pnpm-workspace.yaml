@@ -36,7 +36,6 @@ catalog:
   "@zinkawaii/scripts": ^0.0.6
   "@zinkawaii/tsconfig": ^0.1.0
   bumpp: ^12.3.0
-  chokidar: ^6.0.1
   eslint: ^10.17.0
   happy-dom: ^21.0.4
   knitwork: ^1.3.0

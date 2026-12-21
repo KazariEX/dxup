@@ -26,11 +26,12 @@
     "prepack": "pnpm run build",
     "release": "zin release --kind package.name"
   },
+  "peerDependencies": {
+    "@nuxt/kit": "^4.6.4 || ^5.0.0-0"
+  },
   "dependencies": {
     "@dxup/unimport": "workspace:^",
-    "@nuxt/kit": "catalog:",
     "@vue/compiler-dom": "catalog:",
-    "chokidar": "catalog:",
     "knitwork": "catalog:",
     "magic-string": "catalog:",
     "pathe": "catalog:",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@dxup/shared": "workspace:",
+    "@nuxt/kit": "catalog:",
     "@volar/language-core": "catalog:",
     "@volar/typescript": "catalog:",
     "@vue/language-core": "catalog:",

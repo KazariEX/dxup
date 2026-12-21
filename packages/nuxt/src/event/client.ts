@@ -1,12 +1,13 @@
 import { Buffer } from "node:buffer";
 import { EventEmitter } from "node:events";
+import { watch } from "node:fs";
+import type { FSWatcher } from "node:fs";
 import { mkdir, open, writeFile } from "node:fs/promises";
-import { watch } from "chokidar";
 import { dirname, join } from "pathe";
 import type { Nuxt } from "nuxt/schema";
 import type { EventMap } from "./types";
 
-const responseRE = /^```json \{(?<key>.*)\}\n(?<value>[\s\S]*?)\n```$/;
+const responseRE = /^```json \{(?<key>[^}\n]+)\}\r?\n(?<value>[\s\S]*?)\r?\n```(?:\r?\n|$)/gm;
 
 export async function createEventClient(nuxt: Nuxt) {
   const path = join(nuxt.options.buildDir, "dxup/events.md");
@@ -14,34 +15,118 @@ export async function createEventClient(nuxt: Nuxt) {
   await writeFile(path, "");
 
   const fd = await open(path, "r");
-  const watcher = watch(path, {
-    ignoreInitial: true,
-  });
-
-  nuxt.hook("close", async () => {
+  let watcher: FSWatcher;
+  try {
+    watcher = watch(path);
+  }
+  catch (err) {
     await fd.close();
-    await watcher.close();
-  });
+    throw err;
+  }
 
   const client = new EventEmitter<EventMap>();
+  let decoder = new TextDecoder("utf-8");
   let offset = 0;
+  let pending = "";
+  let dirty = false;
+  let closed = false;
+  let drainPromise: Promise<void> | undefined;
 
-  watcher.on("change", async (path, stats) => {
-    if (!stats || stats.size <= offset) {
+  function processPending() {
+    responseRE.lastIndex = 0;
+    let lastIndex = 0;
+    const events: [keyof EventMap, any][] = [];
+
+    for (const match of pending.matchAll(responseRE)) {
+      lastIndex = match.index + match[0].length;
+      const { key, value } = match.groups!;
+      try {
+        events.push([key as keyof EventMap, JSON.parse(value)]);
+      }
+      catch {}
+    }
+
+    if (lastIndex > 0) {
+      pending = pending.slice(lastIndex);
+    }
+
+    for (const [key, data] of events) {
+      if (closed) {
+        return;
+      }
+      try {
+        client.emit(key, data);
+      }
+      catch {}
+    }
+  }
+
+  async function runDrain() {
+    try {
+      while (dirty) {
+        dirty = false;
+        if (closed) {
+          return;
+        }
+        const stats = await fd.stat();
+        if (closed) {
+          return;
+        }
+
+        if (stats.size < offset) {
+          offset = 0;
+          pending = "";
+          decoder = new TextDecoder("utf-8");
+        }
+
+        if (stats.size > offset) {
+          const length = stats.size - offset;
+          const buffer = Buffer.alloc(length);
+          const { bytesRead } = await fd.read(buffer, 0, length, offset);
+          if (closed) {
+            return;
+          }
+          if (bytesRead > 0) {
+            offset += bytesRead;
+            pending += decoder.decode(buffer.subarray(0, bytesRead), { stream: true });
+            processPending();
+            if (bytesRead < length) {
+              dirty = true;
+            }
+          }
+        }
+      }
+    }
+    catch {}
+    finally {
+      drainPromise = void 0;
+      if (dirty && !closed) {
+        drain();
+      }
+    }
+  }
+
+  function drain() {
+    if (closed) {
       return;
     }
-    const pos = offset;
-    offset = stats.size;
+    dirty = true;
+    drainPromise ??= runDrain();
+  }
 
-    const buffer = Buffer.alloc(offset - pos);
-    await fd.read(buffer, 0, buffer.length, pos);
-    const text = buffer.toString("utf-8").trim();
+  watcher.on("change", () => {
+    drain();
+  });
+  watcher.on("error", () => {});
 
-    const match = text.match(responseRE);
-    if (match) {
-      const { key, value } = match.groups!;
-      client.emit(key, JSON.parse(value));
+  nuxt.hook("close", async () => {
+    if (closed) {
+      return;
     }
+    closed = true;
+    watcher.close();
+    await drainPromise;
+    await fd.close();
   });
 
   return client;
