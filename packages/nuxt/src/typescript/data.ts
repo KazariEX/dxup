@@ -6,6 +6,7 @@ const initialValue: Data = {
   buildDir: "",
   publicDir: "",
   configFiles: [],
+  componentsDirs: [],
   layouts: {},
   middleware: {},
   nitroRoutes: {},

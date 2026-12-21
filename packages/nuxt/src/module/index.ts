@@ -1,9 +1,9 @@
 /// <reference types="@nuxt/nitro-server/augments" />
 
-import { addTemplate, defineNuxtModule, useNitro } from "@nuxt/kit";
+import { addTemplate, defineNuxtModule, resolveAlias, useNitro } from "@nuxt/kit";
+import { resolve } from "pathe";
+import type { ComponentsDir } from "@nuxt/schema";
 import * as packageJson from "../../package.json";
-import { createEventClient } from "../event/client";
-import { onComponentsRename } from "./events";
 import { setup as setupNamedLayoutSlots } from "./named-layout-slots/module";
 import type { Data } from "../typescript/types";
 
@@ -99,10 +99,33 @@ export default defineNuxtModule<ModuleOptions>().with({
     append(pluginsTs, nuxt.options, "typescript", "nodeTsConfig", "compilerOptions");
     append(pluginsVue, nuxt.options, "typescript", "tsConfig", "vueCompilerOptions");
 
+    let rawComponentDirs: (string | ComponentsDir)[] = [];
+    nuxt.hook("components:dirs", (dirs) => {
+      rawComponentDirs = dirs;
+    });
+
     addTemplate({
       filename: "dxup/data.json",
       write: true,
       getContents({ nuxt, app }) {
+        const componentsDirs: Data["componentsDirs"] = [];
+        for (const dir of rawComponentDirs) {
+          const opts = typeof dir === "string" ? { path: dir } : dir;
+          if (!opts?.path) {
+            continue;
+          }
+          const path = resolve(nuxt.options.srcDir, resolveAlias(opts.path, nuxt.options.alias));
+          if (path.includes("node_modules")) {
+            continue;
+          }
+          componentsDirs.push({
+            path,
+            extensions: (opts.extensions ?? nuxt.options.extensions).map((ext) => ext.replace(/^\./, "")),
+            ...opts.prefix ? { prefix: opts.prefix } : {},
+            ...opts.pathPrefix === false ? { pathPrefix: false } : {},
+          });
+        }
+
         const layouts = Object.fromEntries(
           Object.values(app.layouts).map((item) => [item.name, item.file]),
         );
@@ -139,8 +162,9 @@ export default defineNuxtModule<ModuleOptions>().with({
           publicDir: nuxt.options.dir.public,
           configFiles: [
             ...nuxt.options._nuxtConfigFiles,
-            ...nuxt.options._layers.map((layer) => layer._configFile).filter(Boolean),
+            ...nuxt.options._layers.map((layer) => layer.configFile).filter(Boolean),
           ],
+          componentsDirs,
           layouts,
           middleware,
           nitroRoutes,
@@ -150,11 +174,6 @@ export default defineNuxtModule<ModuleOptions>().with({
         return JSON.stringify(data, null, 2);
       },
     });
-
-    if (nuxt.options.dev) {
-      const client = await createEventClient(nuxt);
-      client.on("components:rename", (data) => onComponentsRename(nuxt, data));
-    }
   },
 });
 
