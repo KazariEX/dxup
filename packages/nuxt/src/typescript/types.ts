@@ -1,11 +1,18 @@
 import type { Language } from "@volar/language-core";
 import type ts from "typescript";
-import type { createEventServer } from "../event/server";
+
+export interface ComponentDir {
+  path: string;
+  prefix?: string;
+  pathPrefix?: boolean;
+  extensions: string[];
+}
 
 export interface Data {
   buildDir: string;
   publicDir: string;
   configFiles: string[];
+  componentsDirs: ComponentDir[];
   layouts: {
     [name: string]: string;
   };
@@ -35,6 +42,5 @@ export interface Context {
   ts: typeof import("typescript");
   info: ts.server.PluginCreateInfo;
   data: Data;
-  server: ReturnType<typeof createEventServer>;
   language?: Language;
 }
